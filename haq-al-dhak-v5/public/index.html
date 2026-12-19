@@ -1,0 +1,56 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حق الضحك</title><script src="/socket.io/socket.io.js"></script><script src="/char.js"></script>
+<style>
+:root{--mint:#8DE2BD;--coral:#FF8A65;--cream:#FFF9EF;--ink:#263D3A;--yellow:#FFE58A;--pink:#FFB4C8}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:linear-gradient(160deg,var(--cream),#e9fbf2);color:var(--ink);min-height:100vh}
+main{max-width:720px;margin:auto;padding:20px}h1{font-size:2.4rem;margin:.2em 0;color:var(--coral)}h1 small{display:block;font-size:.9rem;color:var(--ink);letter-spacing:.3em}
+.card{background:#fff;border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 6px 0 var(--mint)}
+button{font:inherit;font-weight:700;border:0;border-radius:18px;padding:14px 20px;background:var(--coral);color:#fff;cursor:pointer;width:100%;margin:6px 0;font-size:1.1rem}
+button.alt{background:var(--mint);color:var(--ink)}button.pk{background:var(--pink);color:var(--ink)}button:disabled{opacity:.5}
+input{font:inherit;width:100%;padding:14px;border-radius:16px;border:3px solid var(--mint);margin:6px 0;background:var(--cream)}
+.pl{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);border-radius:16px;padding:8px 12px;margin:4px}.off{opacity:.4}
+.opt{background:var(--cream);color:var(--ink);border:3px solid var(--mint)}.opt.sel{background:var(--yellow)}.opt.ok{background:var(--mint)}.opt.bad{background:var(--pink)}
+#timer{font-size:2rem;font-weight:800;text-align:center;color:var(--coral)}.bar{height:10px;background:var(--cream);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+.hide{display:none}.log{font-size:.85rem;max-height:140px;overflow:auto}.tv #hostbox,.tv #cardsbox{display:none}.tv main{max-width:1100px}.tv .card{font-size:1.4rem}
+</style></head><body><main>
+<div style="display:flex;align-items:center;gap:12px"><img src="/logo-photo.png" alt="حق الضحك" style="height:96px;width:auto"><h1>حق الضحك<small>HAQ AL DHAK</small></h1></div><div id="rx" style="text-align:center"></div><div id="err" style="color:#c0392b"></div>
+<section id="home" class="card"><input id="name" placeholder="اسمك" maxlength="14"><input id="av" placeholder="رمز تعبيري (😎)" maxlength="2" value="😎">
+<button id="mk">إنشاء غرفة</button><input id="code" placeholder="رمز الغرفة" maxlength="4"><button class="alt" id="jn">انضمام</button><button class="pk" id="sb">إحصائياتي</button><div id="stats"></div></section>
+<section id="lobby" class="card hide"><h2>الغرفة <span id="rc"></span></h2><div id="qrbox"></div><div id="pls"></div>
+<div id="hostbtns" class="hide"><button class="pk" id="cp">نسخ رابط الدعوة</button><button id="st">ابدأ المباراة</button></div></section>
+<section id="game" class="card hide"><div id="meta"></div><div class="bar"><i id="bi" style="width:100%"></i></div><div id="timer"></div><h2 id="q"></h2><div id="cardsbox"><button class="pk" data-c="x2">×2 مضاعفة</button><button class="pk" data-c="shield">🛡 حماية</button><button class="pk" data-c="steal">💰 سرقة</button></div><div id="opts"></div><div id="exp"></div>
+<div id="score"></div><div id="hostbox" class="hide"><button class="alt" id="ext">+10 ثوانٍ</button><button class="alt" id="rv">اكشف الإجابة</button><button id="nx" class="hide">التالي</button><div class="log" id="log"></div></div></section>
+<section id="end" class="card hide"><h2>النتيجة النهائية</h2><div id="board"></div><button id="again" class="hide">إعادة المباراة</button></section>
+</main><script>
+const mkpk=()=>(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now());if(!localStorage.getItem('pk'))localStorage.setItem('pk',mkpk());
+const pk=localStorage.getItem('pk'),$=i=>document.getElementById(i),s=io(window.SERVER_URL||undefined);let me=null,isHost=false,room=null,endsAt=0,off=0,lastRoom=null;
+const P=new URLSearchParams(location.search),LS=k=>localStorage.getItem(k);
+if(P.get('tv')){document.body.classList.add('tv');$('home').classList.add('hide');s.emit('tv',{code:P.get('tv')},r=>{if(!r.ok)$('err').textContent='الغرفة غير موجودة'})}
+if(P.get('room'))$('code').value=P.get('room');
+const show=id=>['home','lobby','game','end'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+const av=()=>({name:$('name').value||'لاعب',avatar:$('av').value||'🙂',pk});
+const ex=e=>$('rx').innerHTML=face(e,80);
+$('sb').onclick=()=>fetch('/api/stats?pk='+pk).then(r=>r.json()).then(d=>{const s=d.s;$('stats').innerHTML=s?`<p>${s.games} مباراة · ${s.wins} فوز · نجاح ${s.answered?Math.round(100*s.correct/s.answered):0}٪ · أسرع إجابة ${s.fastest?(s.fastest/1000).toFixed(1)+' ث':'-'} · أفضل نتيجة ${s.best_score}</p><p>${d.b.map(b=>'🏅 '+b.badge+' ×'+b.n).join('<br>')}</p>`:'لا توجد مباريات بعد'});
+function enter(r,host){if(!r.ok){$('err').textContent=r.err;return}$('err').textContent='';me=r;isHost=host;room=r.code;
+ localStorage.setItem('tok:'+r.code,r.token);$('rc').textContent=r.code;$('hostbtns').classList.toggle('hide',!host);$('hostbox').classList.toggle('hide',!host);show('lobby')}
+$('mk').onclick=()=>s.emit('create',av(),r=>{enter(r,true);$('qrbox').innerHTML='<img src="'+r.qr+'" width=180><div>'+location.origin+'/?room='+r.code+'</div>';window._url=r.url;$('qrbox').innerHTML+='<div>شاشة التلفزيون: '+location.origin+'/?tv='+r.code+'</div>';
+ void 0});
+$('jn').onclick=()=>{const c=$('code').value.toUpperCase();s.emit('join',{...av(),code:c,token:LS('tok:'+c)},r=>enter(r,r.isHost))};
+$('cp').onclick=()=>navigator.clipboard.writeText(window._url||location.href);
+$('st').onclick=()=>s.emit('start');$('nx').onclick=()=>s.emit('next');$('rv').onclick=()=>s.emit('host',{act:'reveal'});$('ext').onclick=()=>s.emit('host',{act:'extend'});
+$('again').onclick=()=>s.emit('start');
+s.on('room',r=>{lastRoom=r;$('pls').innerHTML=r.players.map(p=>`<span class="pl ${p.online?'':'off'}">${p.avatar} ${p.name}${p.host?' 👑':''} <b>${p.score}</b></span>`).join('');
+ $('score').innerHTML=$('pls').innerHTML;if(r.state==='lobby'&&!document.body.classList.contains('tv'))show('lobby')});
+s.on('question',q=>{show('game');ex('think');off=q.serverNow-Date.now();endsAt=q.endsAt;$('meta').textContent=q.cat+' · '+q.points+' نقطة';$('q').textContent=q.q;$('exp').textContent='';$('nx').classList.add('hide');
+ $('opts').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(document.body.classList.contains('tv'))return;s.emit('answer',{choice:+b.dataset.i});document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('sel')})});
+s.on('reveal',d=>{document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===d.correct)b.classList.add('ok')});
+ const my=me&&d.results[me.id];$('exp').innerHTML=(my?(my.ok?'🎉 +'+my.gain:'😅 لا نقاط')+' '+(my.note||''):'')+'<p>'+d.exp+'</p>'+(d.src?'<small>المصدر: '+d.src+'</small>':'')+'';if(isHost)$('nx').classList.remove('hide');endsAt=0;ex(my?(/سرق منك/.test(my.note||'')?'surprised':my.ok?'laugh':'shock'):'base')});
+s.on('cards',c=>document.querySelectorAll('#cardsbox button').forEach(b=>{b.disabled=!(c[b.dataset.c]>0)}));
+document.querySelectorAll('#cardsbox button').forEach(b=>b.onclick=()=>{s.emit('card',{type:b.dataset.c});b.classList.add('sel')});
+s.on('ended',pl=>{show('end');ex('win');$('board').innerHTML=pl.map((p,i)=>`<div class="pl">${['🥇','🥈','🥉','4️⃣'][i]} ${p.avatar} ${p.name} <b>${p.score}</b>${p.badges.length?'<br><small>🏅 '+p.badges.join('، ')+'</small>':''}</div>`).join('');$('again').classList.toggle('hide',!isHost)});
+s.on('log',l=>$('log').innerHTML=l.map(x=>new Date(x.t).toLocaleTimeString('ar')+' — '+x.m).reverse().join('<br>'));
+s.on('kicked',()=>{alert('تم استبعادك');location.href='/'});
+setInterval(()=>{if(!endsAt)return;const left=Math.max(0,Math.ceil((endsAt-Date.now()-off)/1000));$('timer').textContent=left;$('bi').style.width=Math.min(100,left*5)+'%'},200);
+s.on('connect',()=>{const c=room||LS('last');if(room&&LS('tok:'+room))s.emit('join',{code:room,token:LS('tok:'+room)},r=>{if(r.ok){isHost=r.isHost}})});
+</script></body></html>

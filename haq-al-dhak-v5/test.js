@@ -1,0 +1,18 @@
+process.env.DB_PATH=':memory:';process.env.ADMIN_PASSWORD='t';const {srv}=require('./server'),ioc=require('socket.io-client');let n=0,f=0;
+const ok=(c,m)=>{console.log((c?'PASS':'FAIL')+' '+m);c||f++};
+const C=()=>ioc('http://localhost:3000'),em=(s,e,d)=>new Promise(r=>s.emit(e,d,r)),wait=(s,e)=>new Promise(r=>s.once(e,r));
+(async()=>{const h=C(),ps=[C(),C(),C(),C()];
+ const c=await em(h,'create',{name:'host'});ok(c.ok&&c.code.length===4&&c.qr.startsWith('data:image'),'room + code + QR');
+ const j=[];for(let i=0;i<2;i++)j.push(await em(ps[i],'join',{code:c.code,name:'p'+i}));
+ ok(j.every(x=>x.ok),'players 2,3 join');
+ const j3=await em(ps[2],'join',{code:c.code,name:'p2'});ok(j3.ok,'4th player joins');
+ const j5=await em(ps[3],'join',{code:c.code,name:'p3'});ok(!j5.ok,'5th player rejected');
+ ps[0].emit('start');await new Promise(r=>setTimeout(r,200));
+ const q1=wait(ps[1],'question');h.emit('start');const q=await q1;ok(!!q.q&&q.endsAt>Date.now(),'only host starts; question w/ server timer');
+ const rv=wait(ps[1],'reveal');ps[1].emit('answer',{choice:99});ps[1].emit('answer',{choice:0});ps[1].emit('answer',{choice:1});
+ ps[0].emit('answer',{choice:0});ps[2].emit('answer',{choice:0});h.emit('answer',{choice:0});const d=await rv;
+ ok(d.results[j[1].id].gain===0||d.results[j[1].id].gain>=100,'server-side scoring, double answer ignored');
+ ps[1].emit('host',{act:'adjust',v:{id:j[1].id,delta:9999}});
+ const r=wait(h,'room');await new Promise(x=>setTimeout(x,100));
+ ps[1].disconnect();const p1=C();const rj=await em(p1,'join',{code:c.code,token:j[1].token});ok(rj.ok&&rj.id===j[1].id,'reconnect restores same player');
+ console.log(f?'FAILED '+f:'ALL PASSED');process.exit(f?1:0)})();

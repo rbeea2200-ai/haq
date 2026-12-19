@@ -1,0 +1,1 @@
+{"name":"haq-al-dhak","version":"0.1.0","type":"commonjs","scripts":{"start":"node server.js","test":"node test.js"},"dependencies":{"better-sqlite3":"^13.2.0","express":"^4.19.2","qrcode":"^1.5.4","socket.io":"^4.7.5"},"devDependencies":{"socket.io-client":"^4.7.5"}}

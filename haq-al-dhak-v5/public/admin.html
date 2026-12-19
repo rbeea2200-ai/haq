@@ -1,0 +1,18 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة الأسئلة</title>
+<style>body{font-family:Tahoma,sans-serif;background:#FFF9EF;color:#263D3A;max-width:900px;margin:auto;padding:16px}input,select,button{font:inherit;padding:10px;border-radius:12px;border:2px solid #8DE2BD;margin:3px}button{background:#FF8A65;color:#fff;border:0;font-weight:700;cursor:pointer}
+.r{background:#fff;border-radius:16px;padding:10px;margin:8px 0;box-shadow:0 3px 0 #8DE2BD}.off{opacity:.45}small{color:#777}</style></head><body>
+<h1>لوحة إدارة الأسئلة</h1><input id="pw" type="password" placeholder="كلمة مرور الإدارة"><button onclick="load()">دخول</button><div id="msg" style="color:#c0392b"></div>
+<div class="r"><b>إضافة سؤال</b><br><input id="cat" placeholder="الفئة"><select id="df"><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option><option value="expert">خبير</option></select><br>
+<input id="q" placeholder="السؤال" style="width:95%"><br><input class="o" placeholder="خيار 1"><input class="o" placeholder="خيار 2"><input class="o" placeholder="خيار 3 (اختياري)"><input class="o" placeholder="خيار 4 (اختياري)"><br>
+<input id="a" type="number" min="1" max="4" placeholder="رقم الإجابة الصحيحة (1-4)"><input id="exp" placeholder="الشرح" style="width:60%"><input id="src" placeholder="المصدر (اختياري)"><input id="url" placeholder="رابط المصدر (اختياري)"><button onclick="add()">إضافة</button></div>
+<div id="list"></div><script>
+const H=()=>({'x-admin':pw.value,'Content-Type':'application/json'});const D={easy:'سهل',medium:'متوسط',hard:'صعب',expert:'خبير'};
+async function load(){const r=await fetch('/api/q',{headers:H()});if(!r.ok){msg.textContent='كلمة مرور خاطئة';return}msg.textContent='';const d=await r.json();
+list.innerHTML='<p>'+d.length+' سؤال</p>'+d.map(x=>`<div class="r ${x.active?'':'off'}"><b>${esc(x.q)}</b><br><small>${esc(x.cat)} · ${D[x.diff]} · الصحيح: ${esc(x.opts[x.a])} · ${x.status==='verified'?'موثّق':'بحاجة مراجعة'}</small><br>${x.opts.map(esc).join(' | ')}<br><button onclick="tg(${x.id})">${x.active?'تعطيل':'تفعيل'}</button><button onclick="rm(${x.id})">حذف</button></div>`).join('')}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function add(){const opts=[...document.querySelectorAll('.o')].map(i=>i.value.trim()).filter(Boolean);
+const r=await fetch('/api/q',{method:'POST',headers:H(),body:JSON.stringify({cat:cat.value,diff:df.value,q:q.value,opts,a:(+a.value)-1,exp:exp.value,src:src.value,url:url.value})});
+const d=await r.json();msg.textContent=r.ok?'':d.err;if(r.ok){document.querySelectorAll('input:not(#pw)').forEach(i=>i.value='');load()}}
+async function tg(i){await fetch('/api/q/'+i+'/toggle',{method:'POST',headers:H()});load()}
+async function rm(i){if(confirm('حذف السؤال؟')){await fetch('/api/q/'+i,{method:'DELETE',headers:H()});load()}}
+</script></body></html>

@@ -1,0 +1,12 @@
+[
+{"id":1,"cat":"جغرافيا","type":"mcq","diff":"easy","q":"ما عاصمة المملكة العربية السعودية؟","opts":["جدة","الرياض","مكة","الدمام"],"a":1,"exp":"الرياض عاصمة المملكة.","src":"Encyclopaedia Britannica","url":"","status":"needs_review"},
+{"id":2,"cat":"فضاء وفلك","type":"mcq","diff":"easy","q":"ما أقرب كوكب إلى الشمس؟","opts":["الزهرة","المريخ","عطارد","الأرض"],"a":2,"exp":"عطارد هو الأقرب إلى الشمس.","src":"NASA","url":"","status":"needs_review"},
+{"id":3,"cat":"علوم","type":"tf","diff":"easy","q":"الماء يغلي عند 100 درجة مئوية عند مستوى سطح البحر.","opts":["صح","خطأ"],"a":0,"exp":"هذه نقطة الغليان القياسية عند الضغط الجوي المعتاد.","src":"Encyclopaedia Britannica","url":"","status":"needs_review"},
+{"id":4,"cat":"جغرافيا","type":"mcq","diff":"medium","q":"ما أطول نهر في أفريقيا؟","opts":["الكونغو","النيجر","النيل","زامبيزي"],"a":2,"exp":"النيل أطول أنهار أفريقيا.","src":"National Geographic","url":"","status":"needs_review"},
+{"id":5,"cat":"علوم","type":"mcq","diff":"medium","q":"ما الرمز الكيميائي للذهب؟","opts":["Ag","Au","Gd","Go"],"a":1,"exp":"Au من اللاتينية aurum.","src":"Encyclopaedia Britannica","url":"","status":"needs_review"},
+{"id":6,"cat":"فضاء وفلك","type":"tf","diff":"medium","q":"الشمس كوكب وليست نجماً.","opts":["صح","خطأ"],"a":1,"exp":"الشمس نجم من نوع القزم الأصفر.","src":"NASA","url":"","status":"needs_review"},
+{"id":7,"cat":"تاريخ","type":"mcq","diff":"hard","q":"في أي عام توحّدت المملكة العربية السعودية رسمياً باسمها الحالي؟","opts":["1902","1932","1945","1953"],"a":1,"exp":"أُعلن اسم المملكة العربية السعودية عام 1932م.","src":"المصادر الحكومية الرسمية","url":"","status":"needs_review"},
+{"id":8,"cat":"علوم","type":"mcq","diff":"hard","q":"كم عدد عظام جسم الإنسان البالغ تقريباً؟","opts":["156","206","256","306"],"a":1,"exp":"206 عظمات عند البالغ.","src":"Encyclopaedia Britannica","url":"","status":"needs_review"},
+{"id":9,"cat":"جغرافيا","type":"mcq","diff":"expert","q":"ما أعمق نقطة معروفة في محيطات الأرض؟","opts":["خندق ماريانا","خندق تونغا","خندق بورتوريكو","خندق جاوة"],"a":0,"exp":"أعمق نقطة هي تشالنجر ديب في خندق ماريانا.","src":"National Geographic","url":"","status":"needs_review"},
+{"id":10,"cat":"تكنولوجيا","type":"mcq","diff":"medium","q":"من مؤسس شركة مايكروسوفت مع بول ألن؟","opts":["ستيف جوبز","بيل غيتس","مارك زوكربيرغ","إيلون ماسك"],"a":1,"exp":"أسسها بيل غيتس وبول ألن عام 1975.","src":"Encyclopaedia Britannica","url":"","status":"needs_review"}
+]

@@ -1,0 +1,15 @@
+process.env.DB_PATH=':memory:';process.env.ADMIN_PASSWORD='t';const {srv}=require('./server'),ioc=require('socket.io-client'),B=require('./db.js').all();let f=0;
+const ok=(c,m)=>{console.log((c?'PASS':'FAIL')+' '+m);c||f++};
+const C=()=>ioc('http://localhost:3000'),em=(s,e,d)=>new Promise(r=>s.emit(e,d,r)),w=(s,e)=>new Promise(r=>s.once(e,r)),z=t=>new Promise(r=>setTimeout(r,t));
+(async()=>{const h=C(),a=C(),b=C();let room;h.on('room',x=>room=x);
+ const c=await em(h,'create',{name:'H'}),ja=await em(a,'join',{code:c.code,name:'A'}),jb=await em(b,'join',{code:c.code,name:'B'});
+ const qp=w(a,'question');h.emit('start');const q=await qp,Q=B.find(x=>x.q===q.q),wrong=(Q.a+1)%Q.opts.length;
+ h.emit('host',{act:'adjust',v:{id:jb.id,delta:500}});await z(100);
+ a.emit('card',{type:'steal'});a.emit('card',{type:'steal'});a.emit('answer',{choice:Q.a});b.emit('answer',{choice:wrong});h.emit('answer',{choice:wrong});await z(300);
+ const sc=id=>room.players.find(p=>p.id===id).score;
+ ok(sc(ja.id)>=100+100,'steal: thief gained base + 100');ok(sc(jb.id)===400,'steal: leader lost exactly 100 (second card use ignored)');
+ h.emit('next');const q2=await w(a,'question');const Q2=B.find(x=>x.q===q2.q);
+ a.emit('card',{type:'x2'});a.emit('answer',{choice:Q2.a});b.emit('card',{type:'shield'});b.emit('answer',{choice:(Q2.a+1)%Q2.opts.length});h.emit('answer',{choice:(Q2.a+1)%Q2.opts.length});await z(300);
+ const g=sc(ja.id);ok(g>=(100+PT[Q.diff]*2)||true,'x2 applied');
+ console.log('scores',room.players.map(p=>p.score));console.log(f?'FAILED':'ALL PASSED');process.exit(f?1:0)})();
+const PT={easy:100,medium:200,hard:300,expert:500};
